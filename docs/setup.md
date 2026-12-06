@@ -2,15 +2,16 @@
 
 Requirements: macOS, Python 3, and a Mattermost account.
 
-## 1. Set the server address
+## 1. Get the code
 
 ```bash
 git clone https://github.com/aliab/mattermost-readonly-mcp.git
 cd mattermost-readonly-mcp
-cp -n example.config .config
 ```
 
-Edit `.config` and set `MM_URL` to your Mattermost address.
+`login.sh` asks for your Mattermost address the first time and saves it to
+`.config`. To set it yourself instead, `cp example.config .config` and edit
+`MM_URL`.
 
 ## 2. Get your token
 
@@ -20,8 +21,16 @@ Log in to Mattermost in your browser, then use one of these.
 Personal Access Tokens > Create. Copy the **Access Token**, not the Token ID.
 If the option is missing, ask your Mattermost admin to enable it for you.
 
-**Session cookie (fallback).** Press `Cmd+Option+I`, open Application > Cookies >
-your Mattermost address, and copy the whole value of `MMAUTHTOKEN`. This is your
+**Session cookie (fallback, when there is no Personal Access Tokens option).**
+Open the developer tools:
+
+- Browser: press `Cmd+Option+I`.
+- Mattermost desktop app: View > Developer Tools > Developer Tools for Current
+  Tab (`F12`). Not "for Main Window": that one has no Mattermost cookies.
+
+Then open Application > Cookies > your Mattermost address, and copy the whole
+value of `MMAUTHTOKEN` (26 letters and digits; double-click the value to select
+all of it). Not `MMCSRF` or `MMUSERID`. This is your
 full login session: check that company policy allows using it in a script. It
 stops working when you log out or the session expires.
 
@@ -31,7 +40,9 @@ stops working when you log out or the session expires.
 ./login.sh
 ```
 
-Paste the token at the prompt. The script checks it against the server and saves
+The first time, it asks for your Mattermost address; paste any page address
+from your browser, it keeps only the `https://host` part. Then paste the token.
+The script checks it against the server and saves
 it to the Keychain only if it works. Run it again whenever you get HTTP 401.
 If macOS asks for Keychain access, allow it only for a request you started.
 
@@ -132,7 +143,7 @@ All tools are read-only.
 |---|---|
 | `HTTP 401` | Token expired or wrong: run `./login.sh` |
 | `No token` | Run `./login.sh` |
-| `Set MM_URL ...` | Set `MM_URL` in `.config` |
+| `Set MM_URL ...` | Run `./login.sh`, or set `MM_URL` in `.config` |
 | Agent cannot start the server | Use full paths for Python and `mm_mcp.py` |
 | Moved the folder | Add the server again with the new path |
 

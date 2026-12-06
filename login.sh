@@ -3,7 +3,21 @@
 set -eu
 cd "$(dirname "$0")"
 
-[ -f .config ] || { cp example.config .config; echo "Created .config. Set MM_URL in it, then run this again."; exit 1; }
+# Ask for the server address unless .config already has a real one.
+url=$(sed -n 's/^MM_URL=//p' .config 2>/dev/null | tail -n 1)
+if [ -z "${MM_URL:-}" ] && { [ -z "$url" ] || [ "$url" = "https://chat.example.com" ]; }; then
+    printf 'Your Mattermost address (for example https://chat.example.com): '
+    IFS= read -r url
+    # Keep only https://host, so a pasted page address such as
+    # https://chat.example.com/team/channels/town-square also works.
+    if ! [[ $url =~ ^(https://[^[:space:]/]+) ]]; then
+        echo "Expected an address starting with https://, like https://chat.example.com. Nothing was saved." >&2
+        exit 1
+    fi
+    url=${BASH_REMATCH[1]}
+    printf '# Do not put your token here.\nMM_URL=%s\n' "$url" > .config
+    echo "Saved MM_URL=$url to .config."
+fi
 
 printf 'Paste your Mattermost token (nothing will show), then press Enter: '
 IFS= read -rs token

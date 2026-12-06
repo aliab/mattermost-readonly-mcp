@@ -28,8 +28,7 @@ and no third-party Python packages.
 ```bash
 git clone https://github.com/aliab/mattermost-readonly-mcp.git
 cd mattermost-readonly-mcp
-cp -n example.config .config   # then set MM_URL
-./login.sh                     # paste your token
+./login.sh                     # asks for your server address and token
 python3 mm.py whoami
 ```
 
