@@ -1,5 +1,7 @@
 #!/bin/bash
 # Save your Mattermost token to the macOS Keychain, after checking that it works.
+# Default: opens Chrome, you log in, the token is picked up and the window closes.
+# ./login.sh --paste  asks you to paste a token instead.
 set -eu
 cd "$(dirname "$0")"
 
@@ -19,9 +21,25 @@ if [ -z "${MM_URL:-}" ] && { [ -z "$url" ] || [ "$url" = "https://chat.example.c
     echo "Saved MM_URL=$url to .config."
 fi
 
-printf 'Paste your Mattermost token (nothing will show), then press Enter: '
-IFS= read -rs token
-echo
+token=""
+if [ "${1:-}" != "--paste" ]; then
+    # Open Chrome, wait for the login, and take the session token from it.
+    set +e
+    token=$(python3 chrome_login.py "${MM_URL:-$url}")
+    status=$?
+    set -e
+    if [ "$status" -eq 1 ]; then
+        echo "Login did not finish. Nothing was saved." >&2
+        exit 1
+    fi
+    [ "$status" -eq 0 ] || echo "Falling back to pasting the token by hand." >&2
+fi
+
+if [ -z "$token" ]; then
+    printf 'Paste your Mattermost token (nothing will show), then press Enter: '
+    IFS= read -rs token
+    echo
+fi
 
 if ! [[ $token =~ ^[a-z0-9]{26}$ ]]; then
     echo "That is not a Mattermost token: expected 26 letters and digits, got ${#token} characters. Nothing was saved." >&2

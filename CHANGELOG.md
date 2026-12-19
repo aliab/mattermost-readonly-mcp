@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `login.sh` opens Chrome, waits for you to log in, saves the token to the Keychain and closes the window. `./login.sh --paste` keeps the old paste flow.
+
 ## [0.1.0]
 
 ### Added

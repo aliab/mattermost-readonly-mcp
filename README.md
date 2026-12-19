@@ -28,7 +28,7 @@ and no third-party Python packages.
 ```bash
 git clone https://github.com/aliab/mattermost-readonly-mcp.git
 cd mattermost-readonly-mcp
-./login.sh                     # asks for your server address and token
+./login.sh                     # asks for your server address, opens Chrome to log in
 python3 mm.py whoami
 ```
 

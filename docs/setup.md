@@ -13,40 +13,38 @@ cd mattermost-readonly-mcp
 `.config`. To set it yourself instead, `cp example.config .config` and edit
 `MM_URL`.
 
-## 2. Get your token
-
-Log in to Mattermost in your browser, then use one of these.
-
-**Personal access token (preferred, long-lived).** Avatar > Profile > Security >
-Personal Access Tokens > Create. Copy the **Access Token**, not the Token ID.
-If the option is missing, ask your Mattermost admin to enable it for you.
-
-**Session cookie (fallback, when there is no Personal Access Tokens option).**
-Open the developer tools:
-
-- Browser: press `Cmd+Option+I`.
-- Mattermost desktop app: View > Developer Tools > Developer Tools for Current
-  Tab (`F12`). Not "for Main Window": that one has no Mattermost cookies.
-
-Then open Application > Cookies > your Mattermost address, and copy the whole
-value of `MMAUTHTOKEN` (26 letters and digits; double-click the value to select
-all of it). Not `MMCSRF` or `MMUSERID`. This is your
-full login session: check that company policy allows using it in a script. It
-stops working when you log out or the session expires.
-
-## 3. Log in
+## 2. Log in
 
 ```bash
 ./login.sh
 ```
 
 The first time, it asks for your Mattermost address; paste any page address
-from your browser, it keeps only the `https://host` part. Then paste the token.
-The script checks it against the server and saves
-it to the Keychain only if it works. Run it again whenever you get HTTP 401.
-If macOS asks for Keychain access, allow it only for a request you started.
+from your browser, it keeps only the `https://host` part. Then a Chrome window
+opens on Mattermost. Log in as usual (SSO and 2FA work). When the login
+finishes, the script takes the session token, checks it against the server,
+saves it to the Keychain and closes the window. You do nothing else.
 
-## 4. Connect your agents
+It uses its own Chrome profile (in
+`~/Library/Application Support/mattermost-readonly-mcp/chrome-profile`), so your
+normal browser is untouched, and next time you are often still logged in and the
+window closes at once. Run it again whenever you get HTTP 401. If macOS asks for
+Keychain access, allow it only for a request you started.
+
+This token is your full login session: check that company policy allows using
+it in a script. It stops working when you log out or the session expires.
+Requires Google Chrome (or set `CHROME_PATH` to another Chrome-based browser).
+
+### Pasting a token by hand
+
+`./login.sh --paste` skips the browser and asks for a token; this is also the
+fallback when Chrome is not found. Use a personal access token (long-lived):
+Avatar > Profile > Security > Personal Access Tokens > Create, and copy the
+**Access Token**, not the Token ID. If the option is missing, ask your admin.
+Or copy the `MMAUTHTOKEN` cookie value from your browser's developer tools
+(Application > Cookies), not `MMCSRF` or `MMUSERID`.
+
+## 3. Connect your agents
 
 Log in once; every agent on this Mac uses the same token. Add only the agents you
 want to give access to your messages. Run the commands below from the repository
