@@ -79,7 +79,7 @@ def handle(method, params):
         wanted = params.get("protocolVersion")
         return {"protocolVersion": wanted if wanted in PROTOCOLS else PROTOCOLS[0],
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "mattermost", "version": "0.1.0"},
+                "serverInfo": {"name": "mattermost", "version": "0.2.0"},
                 "instructions": INSTRUCTIONS}
     if method == "ping":
         return {}
